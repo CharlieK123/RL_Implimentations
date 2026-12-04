@@ -62,16 +62,16 @@ def update_reward_ema(done_list, ep_ema, ep_reward, a):
 
     return ep_ema, ep_reward, episode_return
 
-num_envs = 16
+num_envs = 8
 
 
-env_id = 'HumanoidStandup-v5'
+env_id = 'BipedalWalker-v3'
 
 
 def run():
     obs, _ = env.reset()
     updates = TOTAL_UPDATES
-    rollout_steps = 2048
+    rollout_steps = 500
 
     # Tracks which envs were done on the previous step. Under gymnasium NEXT_STEP
     # autoreset, the step immediately after a done is a reset step whose action was
@@ -213,17 +213,17 @@ if __name__ == "__main__":
     agent = PPO(
         obs_dim=obs_dim,
         act_dim=act_dim,
-        hidden_dim=256,
+        hidden_dim=128,
         num_hidden=2,
         gamma=0.99,
         lmbda=0.95,
         eps=0.2,
         ent_coef=0.001,
         value_coef=0.5,
-        epochs=10,
+        epochs=5,
         policy_lr=1e-4,
         value_lr=1e-4,
-        minibatch=256,
+        minibatch=64,
         multi_envs=True,
         discrete=False,
         decay_actor_lr=(1e-4, 1e-5, 500),
