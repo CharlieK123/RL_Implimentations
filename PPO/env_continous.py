@@ -1,6 +1,6 @@
 import gymnasium as gym
 import numpy as np
-from PPO_model_revised import PPO
+from PPO_model import PPO
 import torch
 import time
 from pathlib import Path
@@ -12,7 +12,7 @@ from pretrain_recorder import RecordingNormalizeObservation, StateRecorder
 # RECORD_EVERY_UPDATES updates, giving fine temporal coverage of the random->expert
 # curriculum. Set RECORD_PRETRAIN_DATA = False to train without saving anything.
 RECORD_PRETRAIN_DATA = True
-TOTAL_UPDATES = 20_000
+TOTAL_UPDATES = 1000
 RECORD_EVERY_UPDATES = 10        # capture a slice this often (in PPO updates)
 STEPS_PER_SHARD = 256            # contiguous steps per slice (out of the 2048-step rollout)
 MAX_SHARDS = None                # optional cap on total slices (None = until training ends)
@@ -168,13 +168,14 @@ def run():
             print('-------------------------\n\n')
             print("returns:", returns.mean().item(), returns.std().item())
             print("values :", values.mean().item(), values.std().item())
-            #print(np.mean(obs, axis=0))
+            print(np.mean(obs, axis=0))
 
     if recorder is not None:
         recorder.finalize(obs_norm.obs_rms)
 
 
 if __name__ == "__main__":
+    torch.set_num_threads(1)
 
     def make_env(env_id):
         def thunk():
@@ -218,7 +219,7 @@ if __name__ == "__main__":
         gamma=0.99,
         lmbda=0.95,
         eps=0.2,
-        ent_coef=0.001,
+        ent_coef=0.005,
         value_coef=0.5,
         epochs=5,
         policy_lr=1e-4,
@@ -226,9 +227,9 @@ if __name__ == "__main__":
         minibatch=64,
         multi_envs=True,
         discrete=False,
-        decay_actor_lr=(1e-4, 1e-5, 500),
-        decay_critic_lr=(1e-4, 1e-5, 500),
-        decay_ent=(0.001, 0.000, 500),
+        decay_actor_lr=(1e-4, 1e-4, 1000),
+        decay_critic_lr=(1e-4, 1e-4, 1000),
+        decay_ent=(0.01, 0.001, 1000),
         kl_target=0.03
     )
 

@@ -72,7 +72,6 @@ class PPO:
         self.value_optim = optim.Adam(self.value_net.parameters(), lr=self.value_lr, eps=1e-5)
 
         self.i = 0
-
     def save_policy(self, path, obs_norm=None, rew_norm=None):
         checkpoint = {
             "policy_state_dict": self.policy_net.state_dict(),
